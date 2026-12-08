@@ -3,6 +3,7 @@ import { NavigationComponent } from './shared/components/navigation/navigation.c
 import { HeroComponent } from './features/hero/hero.component';
 import { AboutComponent } from './features/about/about.component';
 import { PortfolioComponent } from './features/portfolio/portfolio.component';
+import { GalleryComponent } from './features/gallery/gallery.component';
 import { SkillsComponent } from './features/skills/skills.component';
 import { ExperienceComponent } from './features/experience/experience.component';
 import { ContactComponent } from './features/contact/contact.component';
@@ -16,6 +17,7 @@ import { AdminPanelComponent } from './features/admin/admin-panel.component';
     HeroComponent,
     AboutComponent,
     PortfolioComponent,
+    GalleryComponent,
     SkillsComponent,
     ExperienceComponent,
     ContactComponent,
@@ -27,6 +29,7 @@ import { AdminPanelComponent } from './features/admin/admin-panel.component';
       <app-hero />
       <app-about />
       <app-portfolio />
+      <app-gallery />
       <app-skills />
       <app-experience />
       <app-contact />

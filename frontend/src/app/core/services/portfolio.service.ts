@@ -1,5 +1,22 @@
 import { Injectable, signal, computed } from '@angular/core';
-import { PortfolioData, VideoItem } from '../models/portfolio.models';
+import {
+  PortfolioData,
+  VideoItem,
+  GalleryItem,
+  GalleryCategory
+} from '../models/portfolio.models';
+
+export const GALLERY_CATEGORIES: GalleryCategory[] = [
+  'Posters',
+  'Storyboard',
+  'Videos',
+  'YouTube Shorts Thumbnails'
+];
+
+export interface GalleryGroup {
+  category: GalleryCategory;
+  items: GalleryItem[];
+}
 
 @Injectable({ providedIn: 'root' })
 export class PortfolioService {
@@ -11,18 +28,118 @@ export class PortfolioService {
   readonly videos = computed(() => this._data().videos);
   readonly skills = computed(() => this._data().skills);
   readonly experience = computed(() => this._data().experience);
+  readonly gallery = computed(() => this._data().gallery);
+
+  readonly galleryGroups = computed<GalleryGroup[]>(() => {
+    const items = this._data().gallery;
+    return GALLERY_CATEGORIES.map(category => ({
+      category,
+      items: items.filter(item => item.category === category)
+    })).filter(group => group.items.length > 0);
+  });
+
+  private getDefaultGallery(): GalleryItem[] {
+    return [
+      {
+        id: 'poster-buro',
+        title: 'Buro Poster',
+        category: 'Posters',
+        type: 'image',
+        src: 'assets/posters/buro.png'
+      },
+      {
+        id: 'poster-glass-cleaner',
+        title: 'Glass Cleaner Poster',
+        category: 'Posters',
+        type: 'image',
+        src: 'assets/posters/glass-cleaner.png'
+      },
+      {
+        id: 'poster-independence-day',
+        title: 'Independence Day Poster',
+        category: 'Posters',
+        type: 'image',
+        src: 'assets/posters/independence-day.png'
+      },
+      {
+        id: 'poster-uae-national-day',
+        title: 'UAE National Day Poster',
+        category: 'Posters',
+        type: 'image',
+        src: 'assets/posters/uae-national-day.png'
+      },
+      {
+        id: 'storyboard-main',
+        title: 'Storyboard',
+        category: 'Storyboard',
+        type: 'image',
+        src: 'assets/storyboard/storyboard.png'
+      },
+      {
+        id: 'video-buyme',
+        title: 'Buyme',
+        category: 'Videos',
+        type: 'video',
+        src: 'assets/videos/buyme.mp4'
+      },
+      {
+        id: 'video-festival-celebration',
+        title: 'Festival Celebration',
+        category: 'Videos',
+        type: 'video',
+        src: 'assets/videos/festival-celebration.mp4'
+      },
+      {
+        id: 'video-long-youtube',
+        title: 'Long Video (YouTube)',
+        category: 'Videos',
+        type: 'video',
+        src: 'assets/videos/long-video-youtube.mp4',
+        poster: 'assets/thumbnails/long-video-thumbnail.jpg'
+      },
+      {
+        id: 'video-shorts',
+        title: 'Shorts',
+        category: 'Videos',
+        type: 'video',
+        src: 'assets/videos/shorts.mp4',
+        poster: 'assets/thumbnails/youtube-shorts-thumbnail.jpg'
+      },
+      {
+        id: 'video-story',
+        title: 'Story',
+        category: 'Videos',
+        type: 'video',
+        src: 'assets/videos/story.mp4'
+      },
+      {
+        id: 'thumb-long-video',
+        title: 'Long Video Thumbnail',
+        category: 'YouTube Shorts Thumbnails',
+        type: 'image',
+        src: 'assets/thumbnails/long-video-thumbnail.jpg'
+      },
+      {
+        id: 'thumb-youtube-shorts',
+        title: 'YouTube Shorts Thumbnail',
+        category: 'YouTube Shorts Thumbnails',
+        type: 'image',
+        src: 'assets/thumbnails/youtube-shorts-thumbnail.jpg'
+      }
+    ];
+  }
 
   private getDefaultData(): PortfolioData {
     return {
       name: 'Sharifa',
       tagline: 'AI Video Editor & Creative Content Creator',
-      bio: 'A passionate video editing student who recently completed school in India, now based in the UAE. Exploring the world of AI-powered video editing and content creation with fresh perspectives and creative enthusiasm. Eager to bring innovative visual stories to life through cutting-edge AI tools and techniques.',
+      bio: 'AI video editor based in the UAE, blending creative storytelling with cutting-edge AI tools.',
       videos: [
         {
           id: '1',
           title: 'Bab Al Awir',
           description: 'Freelance video editing project for Bab Al Awir company',
-          videoUrl: 'assets/videos/Bab Al Awir.mp4',
+          videoUrl: 'assets/videos/bab-al-awir.mp4',
           thumbnailUrl: '',
           category: 'Video Editing',
           year: 2024,
@@ -30,13 +147,13 @@ export class PortfolioService {
         },
         {
           id: '2',
-          title: 'Echoes',
-          description: 'AI-enhanced music video edit with dynamic transitions',
-          videoUrl: 'assets/videos/WhatsApp Video.mp4',
+          title: 'Chocolate',
+          description: 'Creative video edit showcasing visual storytelling',
+          videoUrl: 'assets/videos/chocolate.mp4',
           thumbnailUrl: '',
-          category: 'AI Music Video',
+          category: 'Video Editing',
           year: 2025,
-          duration: '3:42'
+          duration: ''
         }
       ],
       skills: [
@@ -73,7 +190,8 @@ export class PortfolioService {
         { platform: 'Vimeo', url: '#', icon: 'VM' },
         { platform: 'LinkedIn', url: '#', icon: 'LI' }
       ],
-      contactEmail: 'sharifa@gmail.com'
+      contactEmail: 'sharifa@gmail.com',
+      gallery: this.getDefaultGallery()
     };
   }
 
@@ -82,7 +200,12 @@ export class PortfolioService {
       const stored = localStorage.getItem(this.STORAGE_KEY);
       if (stored) {
         try {
-          return JSON.parse(stored);
+          const parsed = JSON.parse(stored) as Partial<PortfolioData>;
+          return {
+            ...this.getDefaultData(),
+            ...parsed,
+            gallery: parsed.gallery?.length ? parsed.gallery : this.getDefaultGallery()
+          };
         } catch {
           return this.getDefaultData();
         }

@@ -4,6 +4,7 @@ import { CommonModule } from '@angular/common';
 import { PortfolioService } from '../../core/services/portfolio.service';
 import { VideoItem } from '../../core/models/portfolio.models';
 import { RevealDirective } from '../../shared/directives/reveal.directive';
+import { AnimationService } from '../../core/services/animation.service';
 
 interface DeckCard {
   video: VideoItem;
@@ -24,7 +25,7 @@ interface DeckCard {
           <p class="portfolio__lede" appReveal [revealDelay]="100">A curated collection of AI-powered video edits and generated visuals, showcasing the fusion of creative storytelling with cutting-edge artificial intelligence.</p>
           <div class="portfolio__buttons" appReveal [revealDelay]="200">
             <a href="#contact" class="portfolio__btn portfolio__btn--primary">Get in Touch</a>
-            <a href="https://vimeo.com" target="_blank" class="portfolio__btn portfolio__btn--ghost">View All on Vimeo</a>
+            <a href="https://vimeo.com" target="_blank" rel="noopener noreferrer" class="portfolio__btn portfolio__btn--ghost">View All on Vimeo</a>
           </div>
         </div>
 
@@ -348,6 +349,8 @@ export class PortfolioComponent implements AfterViewInit, OnDestroy {
   private thrown = signal<{ index: number; direction: 'next' | 'prev' } | null>(null);
   private throwTimer: ReturnType<typeof setTimeout> | null = null;
 
+  private prefersReducedMotion = false;
+
   cards = computed(() => {
     const videos = this.videos();
     const current = this.activeIndex();
@@ -405,7 +408,9 @@ export class PortfolioComponent implements AfterViewInit, OnDestroy {
   constructor(
     private portfolio: PortfolioService,
     private sanitizer: DomSanitizer
-  ) {}
+  ) {
+    this.prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  }
 
   ngAfterViewInit(): void {
     this.isMobile = window.innerWidth < 768;
@@ -443,6 +448,12 @@ export class PortfolioComponent implements AfterViewInit, OnDestroy {
   onPointerUp(): void {
     if (!this.dragging) return;
     this.dragging = false;
+
+    if (this.prefersReducedMotion) {
+      // Skip drag-to-throw animation for reduced motion preference
+      this.dragDelta.set(0);
+      return;
+    }
 
     const deckWidth = this.deckRef?.nativeElement.offsetWidth || 300;
     const threshold = deckWidth * 0.1;

@@ -3,6 +3,7 @@ import { FormsModule } from '@angular/forms';
 import { CommonModule } from '@angular/common';
 import { PortfolioService } from '../../core/services/portfolio.service';
 import { VideoItem } from '../../core/models/portfolio.models';
+import { AnimationService } from '../../core/services/animation.service';
 
 @Component({
   selector: 'app-admin-panel',
@@ -403,7 +404,7 @@ export class AdminPanelComponent {
     duration: ''
   };
 
-  constructor(public portfolio: PortfolioService) {}
+  constructor(public portfolio: PortfolioService, private animation: AnimationService) {}
 
   private isValidVideoUrl(url: string): boolean {
     if (!url) return false;

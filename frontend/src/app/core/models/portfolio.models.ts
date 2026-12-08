@@ -29,6 +29,19 @@ export interface SocialLink {
   icon: string;
 }
 
+export type GalleryCategory = 'Posters' | 'Storyboard' | 'Videos' | 'YouTube Shorts Thumbnails';
+
+export type MediaType = 'image' | 'video';
+
+export interface GalleryItem {
+  id: string;
+  title: string;
+  category: GalleryCategory;
+  type: MediaType;
+  src: string;
+  poster?: string;
+}
+
 export interface PortfolioData {
   name: string;
   tagline: string;
@@ -38,4 +51,5 @@ export interface PortfolioData {
   experience: ExperienceItem[];
   socials: SocialLink[];
   contactEmail: string;
+  gallery: GalleryItem[];
 }

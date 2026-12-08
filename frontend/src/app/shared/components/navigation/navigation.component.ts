@@ -10,6 +10,7 @@ import { Component, signal, output, HostListener, ChangeDetectionStrategy } from
         <a class="nav__wordmark" href="#" aria-label="Sharifa - Home">sharifa<span class="nav__period">.</span></a>
         <div class="nav__links" role="menubar">
           <a class="nav__link" href="#work" role="menuitem">Work</a>
+          <a class="nav__link" href="#projects" role="menuitem">Projects</a>
           <a class="nav__link" href="#about" role="menuitem">About</a>
           <a class="nav__link" href="#skills" role="menuitem">Skills</a>
           <a class="nav__link" href="#experience" role="menuitem">Experience</a>

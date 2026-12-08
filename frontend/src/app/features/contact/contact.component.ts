@@ -8,7 +8,7 @@ import { PortfolioService } from '../../core/services/portfolio.service';
   template: `
     <section class="contact" id="contact">
       <div class="contact__bg" aria-hidden="true">
-        <img src="/assets/studio-create-passion.png" alt="" class="contact__bg-img" />
+        <img src="/assets/studio-create-passion.png" alt="" class="contact__bg-img" loading="lazy" decoding="async" />
       </div>
       <div class="contact__inner">
         <h2 class="contact__headline">Let's create<br>something together.</h2>
@@ -24,7 +24,7 @@ import { PortfolioService } from '../../core/services/portfolio.service';
           <span class="contact__footer-copy">&copy; 2026 Sharifa</span>
           <div class="contact__socials">
             @for (social of socials(); track social.platform) {
-              <a [href]="social.url" class="contact__social" target="_blank">{{ social.icon }}</a>
+              <a [href]="social.url" class="contact__social" target="_blank" rel="noopener noreferrer">{{ social.icon }}</a>
             }
           </div>
         </div>

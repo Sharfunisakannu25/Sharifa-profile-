@@ -1,4 +1,5 @@
 import { Component, ElementRef, ViewChild, computed, signal, AfterViewInit, OnDestroy, ChangeDetectionStrategy } from '@angular/core';
+import { NgOptimizedImage } from '@angular/common';
 import { NgZone } from '@angular/core';
 import { PortfolioService } from '../../core/services/portfolio.service';
 
@@ -6,11 +7,12 @@ import { PortfolioService } from '../../core/services/portfolio.service';
   selector: 'app-hero',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [NgOptimizedImage],
   template: `
     <section class="hero" #heroSection>
       <div class="hero__stage">
         <div class="hero__image-layer" [style.transform]="imageTransform()">
-          <img src="/assets/hero-creative-workspace.jpg" alt="Sharifa — AI Video Editor at work, dual-monitor editing setup with timeline" class="hero__image" loading="eager" decoding="async" />
+          <img ngSrc="/assets/hero-creative-workspace.jpg" fill priority alt="Sharifa — AI Video Editor at work, dual-monitor editing setup with timeline" class="hero__image" />
         </div>
         <div class="hero__duotone" [style.opacity]="duotoneOpacity()"></div>
         <div class="hero__veil"></div>
@@ -194,6 +196,10 @@ import { PortfolioService } from '../../core/services/portfolio.service';
 export class HeroComponent implements AfterViewInit, OnDestroy {
   @ViewChild('heroSection') heroSection!: ElementRef<HTMLElement>;
 
+  private readonly prefersReducedMotion =
+    typeof window !== 'undefined' &&
+    window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
   private progress = signal(0);
 
   readonly nameFirst = computed(() => {
@@ -271,6 +277,8 @@ export class HeroComponent implements AfterViewInit, OnDestroy {
   ) {}
 
   ngAfterViewInit(): void {
+    if (this.prefersReducedMotion) return;
+
     this.ngZone.runOutsideAngular(() => {
       let rafId = 0;
       const update = () => {

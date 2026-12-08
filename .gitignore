@@ -8,6 +8,9 @@
 /frontend/tmp
 /frontend/out-tsc
 
+# Duplicate source media folder (originals copied into src/assets/)
+/frontend/src/app/features/My Portfolio/
+
 # Node logs
 npm-debug.log
 yarn-error.log
